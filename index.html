@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AGS · LIFT</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060c;--s1:#080d18;--s2:#0d1424;--s3:#141d30;--s4:#1b263d;
+  --c1:#e4ff3d;--c2:#00d9c8;--c3:#ff4d6d;--c4:#6c63ff;--c5:#ff9500;
+  --text:#f0f2f8;--muted:#4a5570;--border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mb{position:absolute;border-radius:50%;filter:blur(90px);animation:drift 20s ease-in-out infinite alternate}
+.mb1{width:500px;height:500px;background:var(--c4);top:-120px;left:-100px;opacity:.14;animation-delay:0s}
+.mb2{width:380px;height:380px;background:var(--c2);bottom:-80px;right:-80px;opacity:.12;animation-delay:-9s}
+.mb3{width:260px;height:260px;background:var(--c1);top:45%;left:55%;opacity:.05;animation-delay:-15s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(35px,25px) scale(1.08)}}
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");opacity:.5}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:rgba(4,6,12,.82);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:22px;letter-spacing:5px;color:var(--c1)}
+.logo span{color:rgba(255,255,255,.3);font-weight:400}
+.ntabs{display:flex;gap:5px}
+.ntab{background:none;border:none;cursor:pointer;padding:7px 13px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);transition:all .2s}
+.ntab.on{background:var(--s3);color:var(--c1)}
+
+/* PAGES */
+.page{display:none;padding:18px 16px 86px;position:relative;z-index:2}
+.page.on{display:block}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 14px}
+.hc{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:14px 12px;position:relative;overflow:hidden}
+.hc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.025),transparent 60%);pointer-events:none}
+.hc-l{font-size:8.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.hc-v{font-family:'Bebas Neue',sans-serif;font-size:32px;font-weight:400;line-height:1;color:var(--c1)}
+.hc-u{font-size:9.5px;color:var(--muted);margin-top:3px;font-weight:500}
+
+/* ARC */
+.arc-row{display:flex;align-items:center;gap:18px;background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:16px 20px;margin-bottom:16px}
+.arc-bg{fill:none;stroke:var(--s4);stroke-width:7}
+.arc-f{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.34,1.56,.64,1),stroke .4s}
+.arc-pct{font-family:'Bebas Neue',sans-serif;font-size:38px;font-weight:400;color:var(--c1);line-height:1}
+.arc-lbl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.arc-s{font-size:13px;color:rgba(255,255,255,.6);font-weight:500;margin-top:7px}
+
+/* WEEK */
+.week{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:18px}
+.week::-webkit-scrollbar{display:none}
+.wd{flex-shrink:0;width:44px;height:54px;border-radius:12px;background:var(--s2);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .25s}
+.wd.today{border-color:rgba(228,255,61,.3);background:rgba(228,255,61,.05)}
+.wd.trained{border-color:rgba(0,217,200,.35);background:rgba(0,217,200,.07)}
+.wd-d{font-size:8.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.wd-n{font-family:'Syne Mono',monospace;font-size:15px;font-weight:700;color:var(--text)}
+.wd.trained .wd-n{color:var(--c2)}.wd.today .wd-n{color:var(--c1)}
+.wd-dot{width:5px;height:5px;border-radius:50%;background:var(--s4);margin-top:1px}
+.wd.trained .wd-dot{background:var(--c2)}.wd.today .wd-dot{background:var(--c1)}
+
+/* DAY TABS */
+.dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.dtab{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;color:var(--muted);transition:all .22s;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.dtab .dtn{font-family:'Bebas Neue',sans-serif;font-size:22px;font-weight:400;display:block;margin-bottom:1px;line-height:1}
+.dtab.on{background:var(--s3);border-color:var(--c1);color:var(--c1)}
+.dtab.done{border-color:rgba(0,217,200,.4);color:var(--c2)}
+.dtab.on.done{border-color:var(--c2);background:rgba(0,217,200,.07);color:var(--c2)}
+
+/* KCAL BANNER */
+.kcal-row{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(255,149,0,.07),rgba(255,149,0,.02));border:1px solid rgba(255,149,0,.16);border-radius:16px;padding:13px 18px;margin-bottom:16px}
+.kcal-ico{width:40px;height:40px;border-radius:11px;background:rgba(255,149,0,.1);border:1px solid rgba(255,149,0,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kn{font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;color:var(--c5);line-height:1}
+.kl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* GROUP HEADER */
+.gh{display:flex;align-items:center;gap:10px;margin:18px 0 9px}
+.gl{flex:1;height:1px;background:linear-gradient(to right,currentColor,transparent);opacity:.18}
+.gt{font-size:8.5px;font-weight:800;letter-spacing:3px;text-transform:uppercase;padding:3px 9px;border-radius:5px;border:1px solid currentColor;opacity:.85}
+.kine-mark{font-size:7.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:rgba(255,149,0,.1);color:var(--c5);border:1px solid rgba(255,149,0,.22);border-radius:4px;padding:2px 7px;display:inline-block;margin-bottom:5px}
+
+/* EX CARD */
+.exc{background:var(--s2);border:1px solid var(--border);border-radius:15px;padding:14px 15px;margin-bottom:8px;transition:all .3s;position:relative;overflow:hidden}
+.exc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 2px 2px 0;background:var(--al,var(--c1));opacity:0;transition:opacity .3s}
+.exc.done{border-color:rgba(228,255,61,.14);background:rgba(228,255,61,.028)}
+.exc.done::before{opacity:1}
+.exc.dk{border-color:rgba(0,217,200,.13);background:rgba(0,217,200,.025)}
+.exc.dk::before{background:var(--c2);opacity:1}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.013)}100%{transform:scale(1)}}
+.exc.pop{animation:pop .35s ease}
+
+.ex-h{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;margin-bottom:11px}
+.ex-n{font-size:14px;font-weight:700;color:var(--text);line-height:1.35;flex:1}
+.ex-st{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;background:var(--s4);border:1px solid var(--border2);border-radius:7px;padding:4px 8px;white-space:nowrap;color:var(--c1);flex-shrink:0;line-height:1.5}
+.exc.kw .ex-st{color:var(--c5);border-color:rgba(255,149,0,.18);background:rgba(255,149,0,.05)}
+
+.ex-ins{display:flex;gap:7px;margin-bottom:9px}
+.iw{flex:1}
+.iw label{display:block;font-size:8.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ii{width:100%;background:var(--s3);border:1px solid var(--border2);border-radius:9px;padding:9px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--text);outline:none;transition:border-color .2s;-moz-appearance:textfield}
+.ii::-webkit-inner-spin-button,.ii::-webkit-outer-spin-button{-webkit-appearance:none}
+.ii:focus{border-color:var(--c1)}
+.exc.kw .ii:focus{border-color:var(--c5)}
+
+.in{width:100%;background:var(--s3);border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);outline:none;resize:none;transition:border-color .2s;margin-bottom:9px}
+.in:focus{border-color:var(--c4)}
+
+.ex-ft{display:flex;gap:7px;align-items:stretch}
+.bdn{flex:1;background:var(--s3);border:1px solid var(--border2);border-radius:10px;padding:11px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;letter-spacing:.2px}
+.bdn:hover{border-color:var(--c1);color:var(--c1)}
+.exc.done .bdn{background:rgba(228,255,61,.07);border-color:rgba(228,255,61,.28);color:var(--c1)}
+.exc.kw .bdn:hover{border-color:var(--c5);color:var(--c5)}
+.exc.dk.exc.kw .bdn{background:rgba(0,217,200,.07);border-color:rgba(0,217,200,.28);color:var(--c2)}
+.kch{width:36px;height:36px;border-radius:50%;border:2px solid var(--border2);background:var(--s3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+
+.kcp{background:var(--s3);border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--c5);white-space:nowrap;display:flex;align-items:center;gap:5px}
+
+/* FINISH */
+.fin{display:none;border-radius:20px;margin-bottom:18px;padding:22px 20px;text-align:center;background:linear-gradient(135deg,rgba(228,255,61,.09),rgba(0,217,200,.07));border:1px solid rgba(228,255,61,.22);animation:gpulse 2.5s ease-in-out infinite}
+.fin.on{display:block}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 0 rgba(228,255,61,.12)}50%{box-shadow:0 0 36px 10px rgba(228,255,61,.06)}}
+.fin-ico{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.fin-t{font-family:'Bebas Neue',sans-serif;font-size:24px;font-weight:400;letter-spacing:3px;color:var(--c1)}
+.fin-s{font-size:12.5px;color:rgba(255,255,255,.45);margin-top:5px;font-weight:500}
+
+/* ELLIPTIC */
+.ell{margin-top:24px;border-radius:22px;background:linear-gradient(155deg,rgba(108,99,255,.1),rgba(0,217,200,.05));border:1px solid rgba(108,99,255,.22);padding:22px 18px;text-align:center}
+.ell-t{font-family:'Bebas Neue',sans-serif;font-size:22px;font-weight:400;letter-spacing:4px;color:var(--text);margin-bottom:3px}
+.ell-s{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+.rw{position:relative;display:inline-block;margin-bottom:12px}
+.rw svg{transform:rotate(-90deg);display:block}
+.r-bg{fill:none;stroke:var(--s4);stroke-width:8}
+.r-f{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .55s ease,stroke .45s ease}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rt{font-family:'Bebas Neue',sans-serif;font-size:42px;font-weight:400;color:var(--text);line-height:1;letter-spacing:3px}
+.rp{font-size:8.5px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-top:4px;transition:color .3s}
+.idots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px 0}
+.idot{width:16px;height:5px;border-radius:3px;background:var(--s4);transition:all .4s}
+.idot.ii{background:var(--c3)}.idot.ei{background:var(--c4)}
+.tbtns{display:flex;gap:9px;justify-content:center;margin-top:4px}
+.tbtn{background:var(--s3);border:1px solid var(--border2);border-radius:13px;padding:12px 26px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.8px;color:var(--text);transition:all .2s}
+.tbtn.pr{background:var(--c4);border-color:var(--c4);color:#fff}
+.tbtn:hover{transform:translateY(-1px)}
+
+/* PROGRESS */
+.pg-t{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;letter-spacing:3px;margin-bottom:3px}
+.pg-s{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px}
+.cc{background:var(--s2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px}
+.cc-t{font-size:8.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:13px}
+.bch{display:flex;gap:7px;align-items:flex-end;height:86px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bf{width:100%;border-radius:4px 4px 0 0;min-height:3px;background:linear-gradient(to top,var(--c4),var(--c2));transition:height .7s cubic-bezier(.34,1.2,.64,1)}
+.bf.z{background:var(--s4)}
+.bl{font-size:8.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.bv{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--c2);font-weight:700}
+.hi{background:var(--s2);border:1px solid var(--border);border-radius:13px;padding:13px 16px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.hi-d{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted)}
+.hi-n{font-size:13px;font-weight:700;color:var(--text);margin-top:2px}
+.hi-k{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;color:var(--c1);text-align:right;line-height:1}
+.hi-c{font-size:9.5px;color:var(--c5);text-align:right;margin-top:2px;font-family:'JetBrains Mono',monospace}
+
+/* BNAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;height:66px;background:rgba(4,6,12,.93);backdrop-filter:blur(24px);border-top:1px solid var(--border)}
+.bnt{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);transition:all .2s}
+.bnt.on{color:var(--c1)}
+.bnt svg{transition:transform .2s}
+.bnt.on svg{transform:translateY(-2px)}
+.bn-l{font-size:8.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+
+/* TOAST */
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(20,29,48,.95);backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:13px;padding:11px 20px;font-size:12px;font-weight:700;color:var(--text);letter-spacing:.2px;opacity:0;transition:all .28s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SVG icons inline helper */
+.ico{display:inline-block;vertical-align:middle}
+
+@media(min-width:600px){.page{max-width:540px;margin:0 auto}.hero{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="mesh">
+  <div class="mb mb1"></div>
+  <div class="mb mb2"></div>
+  <div class="mb mb3"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="logo">AGS<span> · LIFT</span></div>
+  <div class="ntabs">
+    <button class="ntab on" onclick="go('train')">Entreno</button>
+    <button class="ntab" onclick="go('progress')">Progreso</button>
+  </div>
+</nav>
+
+<!-- TRAIN -->
+<div class="page on" id="page-train">
+  <div class="hero">
+    <div class="hc"><div class="hc-l">Días</div><div class="hc-v" id="h-days">0</div><div class="hc-u">entrenados</div></div>
+    <div class="hc"><div class="hc-l">Kcal</div><div class="hc-v" id="h-kcal">0</div><div class="hc-u">quemadas hoy</div></div>
+    <div class="hc"><div class="hc-l">Ejerc.</div><div class="hc-v" id="h-ex">0/0</div><div class="hc-u">completados</div></div>
+  </div>
+
+  <div class="arc-row">
+    <svg width="70" height="70" viewBox="0 0 70 70" style="flex-shrink:0;transform:rotate(-90deg)">
+      <circle class="arc-bg" cx="35" cy="35" r="27"/>
+      <circle class="arc-f" id="arc-f" cx="35" cy="35" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6" stroke="var(--c1)"/>
+    </svg>
+    <div>
+      <div class="arc-pct" id="arc-p">0%</div>
+      <div class="arc-lbl">Progreso del día</div>
+      <div class="arc-s" id="arc-s">Seleccioná un día</div>
+    </div>
+  </div>
+
+  <div class="week" id="week"></div>
+
+  <div class="fin" id="fin">
+    <div class="fin-ico">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#080d18" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="fin-t">DÍA COMPLETADO</div>
+    <div class="fin-s" id="fin-s">¡Ahora hacé la elíptica!</div>
+  </div>
+
+  <div class="dtabs" id="dtabs"></div>
+
+  <div class="kcal-row">
+    <div class="kcal-ico">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--c5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 7 6 10 6 14a6 6 0 0 0 12 0c0-4-2-7-6-12z"/></svg>
+    </div>
+    <div>
+      <div class="kn" id="knt">0</div>
+      <div class="kl">kcal estimadas hoy</div>
+    </div>
+  </div>
+
+  <div id="exc"></div>
+
+  <!-- ELLIPTIC -->
+  <div class="ell">
+    <div class="ell-t">BICI ELÍPTICA</div>
+    <div class="ell-s">SUAVE · POTENTE · 20 seg cada uno</div>
+    <div class="rw">
+      <svg width="158" height="158" viewBox="0 0 158 158">
+        <circle class="r-bg" cx="79" cy="79" r="65"/>
+        <circle class="r-f" id="r-f" cx="79" cy="79" r="65" stroke-dasharray="408.4" stroke-dashoffset="408.4" stroke="var(--c4)"/>
+      </svg>
+      <div class="rc">
+        <div class="rt" id="r-t">00:00</div>
+        <div class="rp" id="r-p" style="color:var(--muted)">LISTO</div>
+      </div>
+    </div>
+    <div class="idots" id="idots"></div>
+    <div class="tbtns">
+      <button class="tbtn pr" id="tbs" onclick="toggleTimer()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:inline;margin-right:5px"><polygon points="5 3 19 12 5 21 5 3"/></svg>INICIAR
+      </button>
+      <button class="tbtn" onclick="stopTimer()" style="color:var(--c1);border-color:rgba(228,255,61,.25)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;margin-right:5px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>GUARDAR
+      </button>
+      <button class="tbtn" onclick="resetTimer()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:inline;margin-right:5px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>RESET
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="page" id="page-progress">
+  <div style="margin-top:16px">
+    <div class="pg-t">PROGRESO</div>
+    <div class="pg-s">Calorías · Pesos · Historial</div>
+    <div class="cc"><div class="cc-t">Calorías por día — últimos 7 días</div><div class="bch" id="bch"></div></div>
+    <div class="cc"><div class="cc-t">Récords de peso</div><div id="wrec"></div></div>
+    <div class="cc-t" style="font-size:8.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Últimas entradas</div>
+    <div id="hist"></div>
+  </div>
+</div>
+
+<div class="bnav">
+  <button class="bnt on" id="bn-train" onclick="go('train')">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 9l2.5 2.5L4 14M20 9l-2.5 2.5L20 14"/></svg>
+    <span class="bn-l">Entreno</span>
+  </button>
+  <button class="bnt" id="bn-progress" onclick="go('progress')">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="bn-l">Progreso</span>
+  </button>
+</div>
+
+<script>
+const DAYS=[
+  {id:'d1',num:'01',lbl:'PIERNAS',col:'var(--c1)',groups:[
+    {name:'CUÁDRICEPS',kine:false,exs:[
+      {id:'d1e1',name:'Sillón de cuádriceps',ser:'Pirámide 15/12/10/8/6/4 · subo·retengo·bajo lento + unilateral 15/12/10/8',kcal:58},
+      {id:'d1e2',name:'Sentadilla Smith / Libre / Hack',ser:'Pirámide 15/12/10/8 bajando bien lento + sissy al fallo',kcal:72},
+      {id:'d1e3',name:'Prensa',ser:'Pirámide 15/12/10 bajada muy lenta + aductores 20 rep',kcal:62},
+      {id:'d1e4',name:'Camilla de Femorales + Estocadas',ser:'4×15 bajada lenta + estocadas con mancuernas 20 rep',kcal:52},
+    ]}
+  ]},
+  {id:'d2',num:'02',lbl:'PECHO / BÍCEPS',col:'var(--c4)',groups:[
+    {name:'KINESIOLOGÍA — INICIO',kine:true,exs:[
+      {id:'k2e1',name:'Sentadilla sumo',ser:'4×8',kcal:0},
+      {id:'k2e2',name:'Aductores con banda',ser:'4×12',kcal:0},
+      {id:'k2e3',name:'Subida al cajón',ser:'4×6',kcal:0},
+      {id:'k2e4',name:'Estocadas isométricas',ser:'6×30"',kcal:0},
+      {id:'k2a1',name:'Movilidad de cadera',ser:'3×10',kcal:0},
+      {id:'k2a2',name:'Movilidad de aductores',ser:'3×15',kcal:0},
+      {id:'k2a3',name:'Plancha lateral',ser:'4×20"',kcal:0},
+      {id:'k2a4',name:'Rotaciones con banda',ser:'4×12',kcal:0},
+    ]},
+    {name:'PECHO',kine:false,exs:[
+      {id:'d2e1',name:'Press de pecho con barra — banco plano',ser:'Pirámide 15/12/10/8 + apertura con mancuerna 10 rep',kcal:62},
+      {id:'d2e2',name:'Press banco inclinado mancuernas',ser:'Pirámide 15/12/10/8',kcal:55},
+      {id:'d2e3',name:'Máquina convergente / Smith',ser:'8 rep lentas + 5 bombeo × 3 series + flexiones al fallo',kcal:50},
+    ]},
+    {name:'BÍCEPS',kine:false,exs:[
+      {id:'d2e4',name:'Bíceps alternado mancuernas sentado',ser:'3×15',kcal:32},
+      {id:'d2e5',name:'Bíceps supino + martillo + bombeo',ser:'5 rep fallo + 5 rep martillo + 5 rep bombeo',kcal:28},
+    ]}
+  ]},
+  {id:'d3',num:'03',lbl:'ESPALDA / TRÍCEPS',col:'var(--c3)',groups:[
+    {name:'ESPALDA',kine:false,exs:[
+      {id:'d3e1',name:'Remo a caballo con Landmine',ser:'Pirámide 15/12/10/8/8',kcal:66},
+      {id:'d3e2',name:'Remo alto en dorsalera',ser:'Pirámide 15/12/10/8/8 + drop set 8/6/6',kcal:60},
+      {id:'d3e3',name:'Dorsal al frente isometría 2 seg + Pull over',ser:'4×12 + pull over al fallo',kcal:56},
+      {id:'d3e4',name:'Dominadas al fallo',ser:'3 series',kcal:48},
+    ]},
+    {name:'TRÍCEPS',kine:false,exs:[
+      {id:'d3e5',name:'Press francés mancuerna agarre martillo',ser:'Pirámide 15/12/10/8 + drop 6/6/6',kcal:42},
+      {id:'d3e6',name:'Extensión tríceps polea soga + barra recta',ser:'2×10 lentas + 5 bombeo c/u',kcal:36},
+    ]}
+  ]},
+  {id:'d4',num:'04',lbl:'HOMBROS / TRAPECIO',col:'var(--c5)',groups:[
+    {name:'KINESIOLOGÍA — INICIO',kine:true,exs:[
+      {id:'k4e1',name:'Isquios con mancuerna',ser:'4×8',kcal:0},
+      {id:'k4e2',name:'Aductores en máquina',ser:'4×12',kcal:0},
+      {id:'k4e3',name:'Flexión de cadera',ser:'4×8',kcal:0},
+      {id:'k4e4',name:'Estocada lateral (add dinámico)',ser:'4×10',kcal:0},
+      {id:'k4a1',name:'Movilidad de cadera',ser:'3×15',kcal:0},
+      {id:'k4a2',name:'Movilidad de aductores',ser:'3×12',kcal:0},
+      {id:'k4a3',name:'Plancha en pelota',ser:'4×20"',kcal:0},
+    ]},
+    {name:'HOMBROS / TRAPECIO',kine:false,exs:[
+      {id:'d4e1',name:'Press hombros en banco con barra',ser:'Pirámide 15/12/10/8 + drop set 6/6',kcal:58},
+      {id:'d4e2',name:'Vuelos laterales Multicaderas o polea',ser:'10 lentas + 5 bombeo × 4 series × lado',kcal:40},
+      {id:'d4e3',name:'Cruce de polea hombro posterior',ser:'10 lentas + 5 bombeo × 4 series',kcal:38},
+      {id:'d4e4',name:'Press Arnold mancuerna sentado',ser:'10 lentas + 5 bombeo × 4 series',kcal:45},
+      {id:'d4e5',name:'Remo al mentón barra / polea',ser:'Isometría 2 seg + excéntrica 3 seg · 4×12/15',kcal:42},
+      {id:'d4e6',name:'Encogimiento mancuernas laterales',ser:'10 rep + retención 2 seg + 5 bombeo × 3 series',kcal:30},
+    ]}
+  ]},
+  {id:'d5',num:'05',lbl:'FEMORALES / BI-TRI',col:'var(--c2)',groups:[
+    {name:'FEMORALES',kine:false,exs:[
+      {id:'d5e1',name:'Peso muerto con barra',ser:'Pirámide 15/12/10/8',kcal:76},
+      {id:'d5e2',name:'Camilla de Femorales',ser:'Pirámide 15/12/10/8 bajada lenta y sostenida',kcal:56},
+      {id:'d5e3',name:'Femoral a una pierna en máquina / polea',ser:'4×20',kcal:46},
+      {id:'d5e4',name:'Aductores',ser:'3×30 rep lentas',kcal:36},
+    ]},
+    {name:'BÍCEPS · TRÍCEPS',kine:false,exs:[
+      {id:'d5e5',name:'Bíceps polea baja barra recta + tríceps polea soga',ser:'8 lentas + 5 bombeo × 4 series',kcal:42},
+    ]}
+  ]}
+];
+
+let S=JSON.parse(localStorage.getItem('agsv3')||'{"c":{},"h":[],"s":{},"day":"d1"}');
+['c','h','s'].forEach(k=>{if(!S[k])S[k]=k==='h'?[]:{};});
+if(!S.day)S.day='d1';
+let cur=S.day;
+const sv=()=>localStorage.setItem('agsv3',JSON.stringify(S));
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.querySelectorAll('.ntab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.bnt').forEach(x=>x.classList.remove('on'));
+  const i=p==='train'?0:1;
+  document.querySelectorAll('.ntab')[i].classList.add('on');
+  document.getElementById('bn-'+p).classList.add('on');
+  if(p==='progress')rProg();
+}
+
+function renderWeek(){
+  const g=document.getElementById('week');
+  const t=new Date();
+  const dl=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  g.innerHTML='';
+  for(let i=0;i<=6;i++){
+    const d=new Date(t);d.setDate(t.getDate()+i);
+    const k=d.toISOString().split('T')[0];
+    const isT=i===0,tr=S.s[k];
+    const el=document.createElement('div');
+    el.className='wd'+(isT?' today':'')+(tr?' trained':'');
+    el.innerHTML=`<div class="wd-d">${dl[d.getDay()]}</div><div class="wd-n">${d.getDate()}</div><div class="wd-dot"></div>`;
+    g.appendChild(el);
+  }
+}
+
+function renderTabs(){
+  const c=document.getElementById('dtabs');c.innerHTML='';
+  DAYS.forEach(d=>{
+    const done=isDone(d.id);
+    const b=document.createElement('button');
+    b.className='dtab'+(d.id===cur?' on':'')+(done?' done':'');
+    b.innerHTML=`<span class="dtn">${d.num}</span>${d.lbl}`;
+    b.onclick=()=>{cur=d.id;S.day=d.id;sv();renderTabs();renderEx();};
+    c.appendChild(b);
+  });
+}
+
+function isDone(id){
+  const d=DAYS.find(x=>x.id===id);
+  return d.groups.every(g=>g.exs.every(e=>S.c[id]?.[e.id]?.done));
+}
+
+function renderEx(){
+  const day=DAYS.find(d=>d.id===cur);
+  if(!S.c[cur])S.c[cur]={};
+  let h='';
+  day.groups.forEach(g=>{
+    const col=g.kine?'var(--c5)':day.col;
+    h+=`<div class="gh"><span class="gl" style="color:${col}"></span><span class="gt" style="color:${col};border-color:${col}">${g.name}</span><span class="gl" style="color:${col}"></span></div>`;
+    g.exs.forEach(e=>{
+      const sv2=S.c[cur][e.id]||{};
+      const done=sv2.done||false;
+      const kc=g.kine;
+      const cls=`exc${done?(kc?' exc dk kw':' done'):''} ${kc?'kw':''}`;
+      const al=kc?'var(--c2)':day.col;
+      h+=`
+      <div class="${cls}" id="c${e.id}" style="--al:${al}">
+        ${kc?'<div class="kine-mark">&#43; KINESIOLOGÍA</div>':''}
+        <div class="ex-h">
+          <div class="ex-n">${e.name}</div>
+          <div class="ex-st">${e.ser}</div>
+        </div>
+        <div class="ex-ins">
+          <div class="iw"><label>KG</label><input class="ii" type="number" inputmode="decimal" placeholder="—" value="${sv2.kg||''}" onchange="sf('${e.id}','kg',this.value)"></div>
+          <div class="iw"><label>REPS</label><input class="ii" type="number" inputmode="numeric" placeholder="—" value="${sv2.reps||''}" onchange="sf('${e.id}','reps',this.value)"></div>
+        </div>
+        <textarea class="in" rows="1" placeholder="Notas…" onchange="sf('${e.id}','note',this.value)">${sv2.note||''}</textarea>
+        <div class="ex-ft">
+          <button class="bdn" onclick="td('${e.id}','${e.name.replace(/'/g,"\\'")}',${e.kcal},${kc})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${done?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/>'}</svg>
+            ${done?'COMPLETADO':'MARCAR'}
+          </button>
+          ${e.kcal>0?`<div class="kcp"><svg width="11" height="11" viewBox="0 0 24 24" fill="var(--c5)"><path d="M12 2C8 7 6 10 6 14a6 6 0 0 0 12 0c0-4-2-7-6-12z"/></svg>~${e.kcal}</div>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('exc').innerHTML=h;
+  upHero();checkFin();
+}
+
+function sf(id,f,v){
+  if(!S.c[cur])S.c[cur]={};
+  if(!S.c[cur][id])S.c[cur][id]={};
+  S.c[cur][id][f]=v;sv();
+}
+
+function td(id,name,kcal,kine){
+  if(!S.c[cur])S.c[cur]={};
+  if(!S.c[cur][id])S.c[cur][id]={};
+  const prev=S.c[cur][id].done;
+  S.c[cur][id].done=!prev;
+  if(!prev){
+    const kg=parseFloat(S.c[cur][id].kg)||0;
+    if(kcal>0)S.h.push({date:new Date().toISOString(),dId:cur,eId:id,name,kg,kcal});
+    toast(`✦ ${name.slice(0,30)}${kcal>0?' · +'+kcal+' kcal':''}`);
+    const el=document.getElementById('c'+id);
+    if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),400)}
+  } else {
+    S.h=S.h.filter(x=>!(x.eId===id&&x.dId===cur&&sdv(new Date(x.date),new Date())));
+  }
+  sv();renderEx();
+}
+
+function sdv(a,b){return a.toDateString()===b.toDateString()}
+
+function upHero(){
+  const day=DAYS.find(d=>d.id===cur);
+  let tot=0,don=0,kc=0;
+  day.groups.forEach(g=>g.exs.forEach(e=>{tot++;const x=S.c[cur]?.[e.id];if(x?.done){don++;kc+=e.kcal}}));
+  document.getElementById('h-ex').textContent=`${don}/${tot}`;
+  document.getElementById('h-kcal').textContent=kc;
+  document.getElementById('knt').textContent=kc;
+  document.getElementById('h-days').textContent=Object.keys(S.s).length;
+  const p=tot?Math.round(don/tot*100):0;
+  document.getElementById('arc-p').textContent=p+'%';
+  document.getElementById('arc-s').textContent=`${don} de ${tot} ejercicios`;
+  const c=169.6;
+  document.getElementById('arc-f').style.strokeDashoffset=c*(1-p/100);
+  document.getElementById('arc-f').style.stroke=DAYS.find(d=>d.id===cur).col;
+}
+
+function checkFin(){
+  const ok=isDone(cur);
+  const b=document.getElementById('fin');
+  if(ok){
+    b.classList.add('on');
+    const day=DAYS.find(d=>d.id===cur);
+    const kc=day.groups.reduce((a,g)=>a+g.exs.reduce((b2,e)=>b2+e.kcal,0),0);
+    document.getElementById('fin-s').textContent=`~${kc} kcal estimadas · ¡Ahora la elíptica!`;
+    const td2=new Date().toISOString().split('T')[0];
+    if(!S.s[td2])S.s[td2]={kcal:kc,saved:true};
+    sv();renderWeek();
+  } else b.classList.remove('on');
+}
+
+// TIMER — cuenta hacia arriba, empieza SUAVE, sin límite fijo
+const ID=20;
+let tS=0,iS=0,iC=0,iT='easy',tR=false,tI=null;
+
+function bDots(){
+  const w=document.getElementById('idots');w.innerHTML='';
+  // Mostramos 30 puntos como referencia visual (10 min), pero el timer sigue
+  for(let i=0;i<30;i++){const d=document.createElement('div');d.className='idot';d.id='id'+i;w.appendChild(d);}
+}
+
+function toggleTimer(){
+  if(tR){
+    // PAUSAR — guardar kcal proporcionales al tiempo
+    clearInterval(tI);tR=false;setTBtn(false,'CONTINUAR');
+  } else {
+    tR=true;setTBtn(true,'PAUSAR');
+    tI=setInterval(tick,1000);
+  }
+}
+
+function stopTimer(){
+  // Detener definitivamente y guardar calorías
+  clearInterval(tI);tR=false;
+  const mins=tS/60;
+  const kcalBurned=Math.round(mins*12); // ~12 kcal/min elíptica
+  const k=new Date().toISOString().split('T')[0];
+  if(!S.s[k])S.s[k]={kcal:0};
+  S.s[k].kcal=(S.s[k].kcal||0)+kcalBurned;sv();upHero();
+  toast(`✦ Elíptica: ${String(Math.floor(tS/60)).padStart(2,'0')}:${String(tS%60).padStart(2,'0')} · +${kcalBurned} kcal guardadas`);
+  document.getElementById('r-p').textContent='GUARDADO ✓';
+  document.getElementById('r-p').style.color='var(--c1)';
+  setTBtn(false,'INICIAR');
+}
+
+function setTBtn(running,label){
+  const icon=running
+    ?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:inline;margin-right:5px"><line x1="6" y1="4" x2="6" y2="20"/><line x1="18" y1="4" x2="18" y2="20"/></svg>`
+    :`<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:inline;margin-right:5px"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+  document.getElementById('tbs').innerHTML=icon+label;
+}
+
+function resetTimer(){
+  clearInterval(tI);tR=false;tS=0;iS=0;iC=0;iT='easy';
+  uTUI();bDots();
+  document.getElementById('r-p').textContent='LISTO';
+  document.getElementById('r-p').style.color='var(--muted)';
+  document.getElementById('r-f').style.strokeDashoffset='408.4';
+  document.getElementById('r-f').style.stroke='var(--c4)';
+  setTBtn(false,'INICIAR');
+}
+
+function tick(){
+  tS++;iS++;
+
+  if(iS>=ID){
+    // Marcar dot completado (si aún hay dots visibles)
+    const d=document.getElementById('id'+iC);
+    if(d) d.className='idot '+(iT==='intense'?'ii':'ei');
+    iC++;iS=0;
+    iT=iT==='easy'?'intense':'easy';
+  }
+
+  // Ring — progreso del intervalo actual (20s)
+  const pr=iS/ID;
+  const circ=408.4;
+  const rf=document.getElementById('r-f');
+  rf.style.strokeDashoffset=circ*(1-pr);
+  rf.style.stroke=iT==='intense'?'var(--c3)':'var(--c4)';
+
+  const rp=document.getElementById('r-p');
+  rp.textContent=iT==='intense'?'POTENTE':'SUAVE';
+  rp.style.color=iT==='intense'?'var(--c3)':'var(--c4)';
+
+  uTUI();
+}
+
+function uTUI(){
+  document.getElementById('r-t').textContent=String(Math.floor(tS/60)).padStart(2,'0')+':'+String(tS%60).padStart(2,'0');
+}
+
+// PROGRESS
+function rProg(){
+  const t=new Date();
+  const dl=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const pts=[];
+  for(let i=6;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);const k=d.toISOString().split('T')[0];pts.push({l:dl[d.getDay()],kc:S.s[k]?.kcal||0});}
+  const mx=Math.max(...pts.map(p=>p.kc),1);
+  document.getElementById('bch').innerHTML=pts.map(p=>`<div class="bw"><div class="bv">${p.kc>0?p.kc:''}</div><div class="bf${p.kc===0?' z':''}" style="height:${Math.max((p.kc/mx)*72,3)}px"></div><div class="bl">${p.l}</div></div>`).join('');
+  const rec={};
+  S.h.forEach(h=>{if(!rec[h.eId]||h.kg>rec[h.eId].kg)rec[h.eId]=h;});
+  const rv=Object.values(rec).filter(r=>r.kg>0).sort((a,b)=>b.kg-a.kg).slice(0,8);
+  document.getElementById('wrec').innerHTML=rv.length===0
+    ?`<p style="color:var(--muted);font-size:12px;text-align:center;padding:14px 0">Cargá pesos en tus ejercicios para ver los récords aquí</p>`
+    :rv.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px;font-weight:600;color:var(--text);flex:1;padding-right:10px">${r.name}</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;font-weight:400;color:var(--c1)">${r.kg} kg</div></div>`).join('');
+  const hl=[...S.h].reverse().slice(0,20);
+  document.getElementById('hist').innerHTML=hl.length===0
+    ?`<p style="color:var(--muted);font-size:12px;text-align:center;padding:16px">No hay historial. ¡Completá ejercicios para comenzar!</p>`
+    :hl.map(h=>`<div class="hi"><div><div class="hi-d">${new Date(h.date).toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'2-digit'})}</div><div class="hi-n">${h.name}</div></div><div><div class="hi-k">${h.kg>0?h.kg+' kg':'—'}</div><div class="hi-c">~${h.kcal} kcal</div></div></div>`).join('');
+}
+
+let toastTm;
+function toast(m){
+  const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');
+  clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2700);
+}
+
+renderWeek();renderTabs();renderEx();bDots();
+</script>
+</body>
+</html>
